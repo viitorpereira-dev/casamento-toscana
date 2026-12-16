@@ -1,0 +1,62 @@
+name: Gerar links de pagamento
+on:
+  push:
+    branches:
+      - codex/gerar-links-mercado-pago-2026-12-15
+    paths:
+      - .github/workflows/gerar-links-mercado-pago.yml
+permissions: {}
+concurrency:
+  group: mercado-pago-gift-links
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.repository == 'viitorpereira-dev/casamento-toscana'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validar credencial e preparar transferência
+        shell: bash
+        env:
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+        run: |
+          node --input-type=module - <<'RUNNER_JS'
+          import { createCipheriv, generateKeyPairSync, hkdfSync, randomBytes } from 'node:crypto';
+          
+          const token = process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim();
+          if (!token) {
+            throw new Error('O segredo MERCADO_PAGO_ACCESS_TOKEN está vazio ou indisponível neste job.');
+          }
+          
+          const checkUrl = new URL('https://api.mercadopago.com/checkout/preferences/search');
+          checkUrl.searchParams.set('external_reference', 'checkout-link-authorization-check');
+          checkUrl.searchParams.set('limit', '1');
+          const check = await fetch(checkUrl, {
+            headers: { Authorization: 'Bearer ' + token },
+            redirect: 'error',
+            signal: AbortSignal.timeout(20000),
+          });
+          if (!check.ok) {
+            throw new Error('A validação da credencial do Mercado Pago retornou HTTP ' + check.status + '.');
+          }
+          await check.body?.cancel();
+          
+          const { publicKey, privateKey } = generateKeyPairSync('x25519');
+          const context = 'mercado-pago-gift-links/v1/runner-key';
+          const salt = randomBytes(32);
+          const nonce = randomBytes(12);
+          const key = Buffer.from(hkdfSync('sha256', token, salt, context, 32));
+          const cipher = createCipheriv('aes-256-gcm', key, nonce);
+          cipher.setAAD(Buffer.from(context));
+          const encrypted = Buffer.concat([
+            cipher.update(privateKey.export({ format: 'der', type: 'pkcs8' })),
+            cipher.final(),
+          ]);
+          console.log('MP_HANDSHAKE ' + JSON.stringify({
+            publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
+            salt: salt.toString('base64url'),
+            nonce: nonce.toString('base64url'),
+            encrypted: encrypted.toString('base64url'),
+            tag: cipher.getAuthTag().toString('base64url'),
+          }));
+          RUNNER_JS
