@@ -15,48 +15,201 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Validar credencial e preparar transferência
+      - name: Criar e conferir os links
         shell: bash
         env:
           MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+          MP_SEALED_BATCH: eyJoYW5kc2hha2UiOnsicHVibGljS2V5IjoiTUNvd0JRWURLMlZ1QXlFQVA1VXZOTDVDR2FqT1hOeFItRUlhOHVvdHpIT3R4RGpRdzNDWVlvdHZxMmciLCJzYWx0IjoiVC1vMnJxT09WVVZqTEtwcGlUN2pVMkI2c19FUXFjbVRuRTJBdVBMYmxjOCIsIm5vbmNlIjoiZndZN0RPRmVJSWZ4YTVxVCIsImVuY3J5cHRlZCI6InlENlFOM0RUVmhYcWdiekIzekFqSFktVERKZ2x4Z1NOak5ZUE9hUUQwRkgwX3NvWF8tWVpaYW9MbmdOcGE2N1ciLCJ0YWciOiJMM01hR3JGLXBLZmkyb2otYkRGVmFBIn0sImVudmVsb3BlIjp7InB1YmxpY0tleSI6Ik1Db3dCUVlESzJWdUF5RUFxVVJ1cGlOTy1BVkd0TFpINmxBZ2duaGc1RUpFWUpQVEFibmRZRmUtRlc0Iiwic2FsdCI6IjVyOV9ZaUJYR0xtMlRLS1NRYVJBTk9taFZaUGs4S21Pa2dnaFJLRHpqY0EiLCJub25jZSI6InJ4bU5aRWtfcEZGSi10U3UiLCJlbmNyeXB0ZWQiOiJpdUlNWmg2VGtDQVVrZll3eHo1ZW9vdmc1Y3lnZWM1SnByamIzNXY0VldtYWsxQndPYV9YV3NDV2RNQ2xIdHNXZmpFU2JmUVcxRzg3Z0pSZW1OU3RKRzN1d2VmSDJvUWxUTG9vQmpsejhLVHlMZmxTZHBQSnRaSjB0VGNhaVQyVTVMYWJzOWp6X0E0WHozSjN3NWxFaHRXOWJKT1RXT3FTQURHWjdfcExUaEpwWUt5RWdRcklWNXppQmp4VHh4bE54MDhYUE80Z2ROZGpBb0ZrSlY0cS02bkFELUZZbkNtRXRQMkdOZGR6dHNSMERIWXF6WVFRMWFTTk1oS3J2M1pPdEJlUVFNWUdwSzhKelFTQ3lPTC1Bb19wVkRhVWdQVlFNVWtNQnJ3UnhxT1JIVld1WnUzQlNtOTdVVzFDRGVNekk4SzJCQXpGMXFNVzRJTjZsY1NQS09IdmV0WXpkdXNCcHJ2SU1SdFhTaF9odVprZGNoeURqQTdGb240MGxEd3dyQ0VhajF2RlFQVDBaY3dXdE9vYnlMcXlGYkdXVDVmUzJ4ellTNkpxUU5rMWp5QWp1cGRiU0pIZmQyMlNpa0MwTkh3eTNxOUxoQ1RJU2lVWWN1S1dwVzlDXzNWZnF3blg2VGR0MXkwV0NJdXJWWl9UbXp5RzRhcFk2RmNoenJUUHEyQzVjVUVtcjlEY1dhOGhvR1BLQjhHSUdXZnF5c0RreUMyWGRBQlBhX25COGtJcm9HNWZqMDFtM0JlV0RrS05vMGtEUUd2dGJmUW13MkNNbjVjNkpIWVVhZll1bzM0QkNxOERRbXBPYXJZblo0Y0NtSWhCMnNWd0pGeFAxTmdIbHZRT2dHR2NtN2w2UEpndEFMU29qMzVjOG5CTWdacndtUHpOajJQamFYV3FwaWJoVldfdk90ZFNQLXBBdGZJTUlWZlRteC1EQ3ZDQU92TDBfSDdab3N1UVdQbGZSaXZ0V0RIajZWeDlYMldCU2ZERnItV0lXRm5CT05ITmxGcFJ0ZTBQdVI0V1QwMXZzYkNGcDJ3T04wajlFbzd2SHF5cDdBRDhGR2NqU2tJRWRJZ2ljUlNaaU5abkVnUzk1V0Y1Vi1rVmMyTDJacmhnTlNEWGNFRTFXWlYzbDFkSFYxLVU2cW5VUXhYUGJZMzFFSDVEU2RNUlE5eHhDRUJqVGozUE83NlBkOUxZZUVhSVczZ0JraVRtV2JkYmlZYXZZMmFianBXODVPVUtxUXI2R3BtYUNwbnBpUGhpV19uVm50WFV6TDJJeTlDV0ZsYkg3eExMMWV0WVNLU3RZeHI2cGFXUjhBSk1ma05kZUxtUzBWNFRoLW9Xc2pPcXFLbFFzalQ4Ym5XWVl6ZXN2NUVCcTZhOC05UjFmdTZkY3JGZ21iTVJubjMyb0dsOUh6ZEF1YVV6bGxFdkxONU5qb2N0a2xQS0RhQVlBbmF2SDdFWFlfT0k2MGtxTXo0RUtGemx5U0pOQ0xKOV9NUWdKODVXcFk5SHByRlFVMEN3YVUxZk1rRS1tM3ZSZkkyUW8xNEQ5dWVGLUxPcVIta2VGU3BXRF8xeXNKU0ZydHNFZk12Tml6VFhjMlY0ai1HRmFqb2ZQaGpSRTY4T19xdlFDYkY3aWZ3cHpmZUd3SnpHUUhkWl9oQ3VqOUVIS3huQXpZbDlKN0NjdEJvSFlBTm1CczJENGtmQktWUlhoYkZwbkVPSER3YmpIRm5uUThWNzFwUGs5S2k4Qm1TSEFNeVd2SnY4QjcyQUhySUxEOThzakhoNElQeWZWel9sOGdWWEFVUVkzYVdXRUdVRWV5XzNUcHlRV0dsOWdNSUMwX3VyVFN3eTRBTnFHUVZaY25CT0JoeTFoNGlLRDJCeDNjeTVnd1Q0dmpKUlo4OENFbGVXUzBsQjR6NFNKNnFWLTltNDdRaGZjdDRGc0pRVjZhcTZVb3BYOWNkdmpzbVNEendaVTYzSlQ0dENtMWJuMmJ5SDdHZ0RzYzFpRWN2ajBpcTEwTDJZZnJNaUtDeFhMaHZzbHdIMDNHU3J4N2tjbTJsY3ZRZ2hpenhJWmRTSGhsRXJ1V2dONlJwYm5wT1Y4M1pVTjJDNF9DV2JxckdHR1JmM2Rab1ZhdUdHQjVKdjNvWVhmbVFKNmZqTVcya2lSeEdCT0IwLVZJLXZQdU0wQXFwNlhYVkFRdDM1S3hEUC1hb2I1N1RITHdEcU5mY1p6YU9EWWtXcnhnWGpZaVoxV2ExSGV4UE9feHp2VmxZdk5HSFJzM1NCMmhDYnBhU1A1TmlHRnpXajdza091alNvV1dVNi0xRURzYWltbXRRRkVuRi0tNk5SNlROdWRCQVpZWWF4VVFWN0tUcE1YYklBaUlYZlRPNWxCcU9yaWUwdGpxSUdlUy1lTzJpR0ZSQW53a3NuMU8yNmJPX2s5RWE3MXg3LUJqRm1HOEE5c1RTTUNIMWE2TEhIZzBWWXBaSEJETW9ieEpwWVdzNEVzSVJONEJPbGsyZWRfaDJZWWpKTVRKWDhhbzV2OFF1VER4ZmZxUTFkeU9kQ0R1NTItWDJPUm1na05sd0szVS1vTmlCUElVQVJTNnhxUTV0aVFJY3lweHlHYWtnVmZOc3FUTjBORDQ4ODByY3oxZGF2aW53Qmd4TW9ZMjI3VWJVclI2cEkwS1B3dnVLUW9peHNjOVQ5bmhNd3hFUkp2UGRHNGl1VzlJZmZWeFNlT2wzWjZzZWlNWFR6dzBSckl2Tm4zWVhmVHVNS21EaTk3VEk4Y0l1QTZjSlA0TGtxOXJYSjRSbXZSb3FPTXZLMC1qQTBSYjdlWkdkNC01UHhXY1I3SmxsZmVyWFlnS2xnNkNETmhHSUxiR2lVeHRLTGVXcmNOdTdZNGZLc0xUOEhSYkFQenBaVFphMkVFOTVxTXJLR3pNejI2V0wwYlNDZXdPVldTVFVnNUtHUHE5ZDgzZlJrRGxROU42YzV3ejlzU091QTV3RHRuY1hENzVHZzIzbjVPX3JjcG9fdUc2UUhhME8wMkJMMnE2MEh2UW5IQURzb2x5cVZFRWdjTklzT2JIY053RmFOWVcyQlAza2FiZk44V1BWZXdsSW5KaVlDcDlxdFRFWWE3RWRUOU9GWnd5UlhtNTNGNWNxajlwYlFhOEtyUWpfZ1ExR1ZTZEhOTEtxZkdYTkQxb21lOW5VbC1jR29IeklIX1BwOE14U2QwWFdFVGlSbGtnYy1hcUlGNEhmZEhxRjhIeUhsX0EwWG83N0xvdW1fUGpMNFBkTjlCREhQeVlNSFVDVFgyclU0TWV6Mkg4N3ZmSnJzVXZvM0drLWZzcWlkN05MSHZ6LURabV8zSnBJU3VKdTBSd2tNWWtET0hDZ1pKWVlVNmVKcjJPcERYTlNpQ1Y4S0xidVVJbkw0V2tlbW1Fd0p0WkpHT3Rvc0FhMlIzcjFKZElWQTFrckprUm90SWExcjhLQ1NPT0otWXkyXzZvVzJNLXZPWGFRQWlsOFpGUWhXZ3IwS19fS2JxSDBVMjgxaXdlVjdaVXhSVTRXRm1pYzhIZEdlVkh3bUs1UkhFWVN4LUFtV2p1SHMxbzZiY3dNOHVTVFllaWlZbFNYNE1heEt4eThfNWQ3T0t0bDVnU0lJQ3EzT1d6NFF2dEpPUFFpcVpjMXNaVnJTaXkzbXB1bmdXMENOZXFVd21iWVNUS2ZmMHhpdkNZX2M3UnpmTGl0UkxKM0dvcjJZNTl1bVo2bFlCaExYV2RKRUhuSy1PM18ybE92cmcyOXpzTXJyTUZ5QXlhdURydXVwZE1xNzFocnhuRkRYOVlROWJmbERPM2J0RnAzZjByYXlxS21nTmMxWGxFTkZtamVwMmxOdzNOWmVrT2YtV1RRY1FYTlZoUUthODVnbGtWVVdKNmdETlRCTGNUUTUwTHFtUThseWN5UmFRamFXSUNDNnJ2ejNraUs3WnJtd05IenZaZVVGU2tabnEwQlRqMWo3QUZhZXozRno1WjZzQUhYVmpQSDBmUHpsWVZZTzVhOXBKVFE4QWQ3TkM1d19VWHh5bHlVRTRBYlBRa0ZKUHhRcXA4X0QxWVNfXzNETHJBNC1JT3pubndzTnlGc0R1dHBXeVh5LXphckJQZlg1RXV4UXRWbVQwdFNnVGJkTE5aci1lOHQzXzA0OUtVbFRrcmlVcVlfV3dqcFlrQ3NkM25BYTdxSHEtQ0tZOE1Bb3F1R0xZZlRndHpiYUJiTi00ckRzVFlET3pFZ1ViWHphWkpReUhQd051ekF2bjMzZEVnLTFtX3hiTlZkWkNiV3R5a2Y3VFNhQURvQTZTclk2Y0dCRXRqX0FHOV9kbndvRnV4R19Ed3BPak83SExkM21iSmxDanJqNEI5YWdXa3FGckNJVm9tb0tmNkl2eVMwS1ljcUxwZFpaQ0U4ZEVudFgyajAwVTNvTkE3UlZJTlFENzA0NFNhcXVBQUs4dEtpak5lbm9FNkpiQ0pIdGQ0SlpyVlMyU1c1bWd0Y1A1U0ptMWZDMVF3UjkzamhwMnlzVWlwWFpTT1lYVUFOWktqUEVhZFI3Q1hmdzVMcl9xTGNMNWtTbGVfc3NuTURyX29ibTRCTGVDQzE0aE8zcl84dzlVekV4eURxTUp5azA4ZTB6WWVybmxKMk0wLU0yVFdnT3hWS0VZWWp6eVlpX1U3WVRZWkhEcDctcXphTnNJWEh4eng1QlRCQ0doa29TNldPbWdFdDlVcEIxUTVVcmc4ZlFTYlhYR2t5WS1XaHpDOHdONWtsUnhlR3Vod0VNQVV6eDNRSzFIZnhMLUVLdGdTZEZQeGgzX1FhOVB2SW9Pa2wxZ1hzb2NNci1lMTdFY0NXVFdic3o2SHBBMXJleTIydVU2eWJGOWR3ZmVKdlJCYWw5dXgwOVhGTjJETXZfaVpVQS1fTlIteFkxTC0zNk9xdk1vQi1LN0h3VFpVVVZRS0cyRUN0UUtFVmZnZjZpbUdndlRTZ2gzR1ZSV0xiZE0zTjhyQUFRc1JQMXIxNGt2VWRNR0oteFFXSVgwZHN6d25wQXFVUTFidnZMUFFIcURZX09xNGVtbGxrZUV6RUJvdzEwaUx1MEFuRlhvaUxhckJnZ1drVk1Nai0zZ0JJMXgteVdfVmFzSXpPVkt1bWN2MmhPcFdRTTV6dXgzd3V1RjQ1UUI4Wkt0MFRsQnR4YUpCdl9uZUpacmUyWjNxcFZJR0VEeU9SdThDR1pleldvZWhFaFlkYUxfdGMtaEZRTjBQN1YyNXN3NlA5NXpGWXcwamlEUlRmaVRwUjRXUkRGM2NSRGJDQXZuX3k1MHMyZWNDX0J2YVZFN0p0Vk5zWG9lMlRnbk1ITnJQRUJKckd3ZjIybWg3MHpITnFlcXVKaTRhdVU1clJkc3dzQzZFRWJ0MTlVaVphdGlaVnBDTnBqbTRadVhnaWhqdzhiTXpkbEcyWHh3QWswS3FESllIdGV2Q0Jnd1BiM0R4bk4tYmVkcVZiNGRpUm9LTDJOVS02cTZ2ZlM2d0hhZTlXd2JtbVVLQmNFYkY0VWNKRVFuS2dfVU5LbU9LSFhzN1lkNDN5dzdKX19KU1hLN2c4eldrM29GVXZzZlc5RGNlbzJQcU9QdVNaVW92OFRtSGNMVDAwUlBEU0dmUTZmYnd0V0JySnhNalo1dWVKeS13VDRDZWtLcGlrSXlSdWRRNjQ1WE0yZWpsd1RkLXBqaHlZWkVybXBoTzc5UDdBenlVWU1FdndsQ1VZS2RaYVJxY1lDRFFEbHdDRG9vaFYtMkJuMUNhbUh0YU5Mckx1dC1vdmhTdDhtMUloZXVVUnpTajJBd1BwTHA5MHlwSUlwdzV6bm9yMmk1cWdqclpUTFVWTzYxMjc1dzNzRmxTQk5yOS1kak1qUk5aVHJkazhiZTRodTBPcU9pZnVZN1FQVlJrbi1ERFZDUWhQam1zSXVlcm1FMFlBQ3FLb29yNHhSMExfVFF5cDZHSzFZUlhPdldFVnVOVGlIdU5PX3BXaWx3MFVLTzVIWE15ajA1SDUwV2NXQlRzcmpPT1Zydjczam1za0Vjb01aSW1LZDZCSF9sSkZwNkZSSkluRC1fdkJtRnFrR0lFclYtTHZrekpmU2pQOTJQRFlUVGRWcC14bFVMdjhYTldJU2xKVXpVaFM1aWF4eDZJZU9LY2NLOHhkVDQtYzlfSVJjWHVCQnROeFBiY2RLODc0MGhBSzJXMi1KaERFNjJrX1l6YmcxRmNadjE0Yl9nR2g4Rzl3aXJGeXg3RW1KUk5VSWNDSDhLMzYwTjR3YVJCdkZHSElxUkNZYkt3cTNZNVBhMndRU3QtNjBabkwwYk5IUVlyeGJVMURWZHEtYzFtdUd3azJMdW5BNnk1aWQ1R1VvNW1qZVhEallxSTNYclpnek5qVVgzMEV0cXB6Z0haT0pqV0ZHUWVMbTJyT1dUUS1DMVA3SlFnLWZwcGZhY1AxMENuS0lwX3J5NDlydnlmdTVheFczbU5WQ01yMU1TbjU3RlZvdktkTWxpMWkyekJIcmd1Nzgzd044Y3p1LVlIV3hCTENCYjNxd2NIbk00MWlZeW9hdG9nX2k5UlNfZEZma3pSLVk2cU1rVmJIUVVLVGZNNGJnSFdVa1ZKLXBjamFlOVlCOGRiU0pTTVpFaGg3bmpOR3FXWGEtZlVqVFFGNGNnWVJ1LUNJME9jQ3QxRmdfR205Um1RdjFmVWRmanJ5bURIYkxLWWIwODRrSmNwWGV0RjB3eVlWZUtTQkx1NEhTd3VRQ2Q1YWJ6YjlCeDlWRnVraUN6Yk1Wajc1NW1Gd3dobmw4SnM0bEh1U0NodUpmaTl6eE1EMlQ2b0x3WXhITVMtcUpSSzdzQ0EwY013dlpvbzZZN1hlTktLdzgtVXBrX2cyUERVZEU1QmdjYUxZZUNfVmdvem1saE9UaGZVdkE3RzhqUHJ1bkRMRk9vWnJGMXc2VjZVaHZuNVFVYVVjVm1OT2tYbFpZekVXcVRBRzNkMzZYY0FHYWItbnFQWk9DeEFBWjRkWWdld2NGejlLVDFnaW14ZUtYS3ZzMklXV2tGc0tmYl9KenZMY0VLNThQc0NrRXAzZzVfb0N6eFhEbl9taHZiQ2ZtXzlESV9zdHJ2cTAwMjNMSlNZNDBMSmZUMVpneWhieDdoVk9hVVE0NThIaEY1bGRib29iRmQyUFpaS3JIUUdZU1dQa0JCd2stMW9oc1hDX01IRmM5bjM0dWJBRS1EVUMwT1ktSU9wbHNESTlOTjJoNU5wMkR0eFUwVmFwWVZHNmlQRmRqUkVPQXhYMzZmNjBqZTFTV3NraEhHVDA5YjVUejFWTjhYVm9tei1hNE8yTFgwQmFfQUFTN0UxZTJId2Z3UDNLYjZKODdWLWRVUTJoOVB5a012SjU2aGdlTTZwRDZyeWM1aWFDREEwT0J2TDRjdENWc0dIeF9fQmpUc3FfSjVJV2Y0TXdNZndpSFdRTDVTV3FmZkdNdUpTdmVIYlpBVW5lbWxHVjhhUG44VUFES1JycHN0aEw5Rk9tWjVYWWZoZTBVakdPakRsNEVadnMzWU9FZTFKWXd6UVhOQmRpTzZWcWdjRjdGcWlYWXJtVElvdVZwdnFYUEg1NkZrc1A2akVEYzZwWGNPeFFLSzFxb3NrRHVucEllQlNtd2gwckZOVG1nRjZzUTFOTmpfUTZyclNkaEIxWGVMdndic2c2eXJlLUE3bFQzdzVNRF9yVVZIZXQzRkxTeWRPYk9ZZmhLVWFiMmJVc1hqWndTbjNwN2tVWDk2dFVLQTBId0o0bmxaTHBuemUyaDN4ckdQU3NtcW5YSzFQTlJaVWI4ZWlMZ241Y2wwU0lQa0cxc3M2d3JNdTNITncwTGp2dUxfZi0zIiwidGFnIjoiREhtUGlwNlBGU052bHRZSWhTRnNJdyJ9fQ
         run: |
           node --input-type=module - <<'RUNNER_JS'
-          import { createCipheriv, generateKeyPairSync, hkdfSync, randomBytes } from 'node:crypto';
+          import {
+            createCipheriv, createDecipheriv, createPrivateKey, createPublicKey,
+            diffieHellman, generateKeyPairSync, hkdfSync, randomBytes,
+          } from 'node:crypto';
+          
+          const inputContext = 'mercado-pago-gift-links/v1/input';
+          const resultContext = 'mercado-pago-gift-links/v1/result';
+          const runnerKeyContext = 'mercado-pago-gift-links/v1/runner-key';
+          
+          const decode = (value) => Buffer.from(value, 'base64url');
+          const encode = (value) => value.toString('base64url');
+          
+          function serializePublicKey(key) {
+            return encode(key.export({ format: 'der', type: 'spki' }));
+          }
+          
+          function readPublicKey(value) {
+            const key = createPublicKey({ key: decode(value), format: 'der', type: 'spki' });
+            if (key.asymmetricKeyType !== 'x25519') throw new Error('Chave de transferência inválida.');
+            return key;
+          }
+          
+          function readPrivateKey(value) {
+            const key = createPrivateKey({ key: value, format: 'der', type: 'pkcs8' });
+            if (key.asymmetricKeyType !== 'x25519') throw new Error('Chave de transferência inválida.');
+            return key;
+          }
+          
+          function deriveAesKey(secret, salt, context) {
+            return Buffer.from(hkdfSync('sha256', secret, salt, context, 32));
+          }
+          
+          function decryptBytes(envelope, secret, context) {
+            const key = deriveAesKey(secret, decode(envelope.salt), context);
+            const decipher = createDecipheriv('aes-256-gcm', key, decode(envelope.nonce));
+            decipher.setAAD(Buffer.from(context));
+            decipher.setAuthTag(decode(envelope.tag));
+            return Buffer.concat([decipher.update(decode(envelope.encrypted)), decipher.final()]);
+          }
+          
+          function sealJson(value, recipient, context) {
+            const { publicKey, privateKey } = generateKeyPairSync('x25519');
+            const secret = diffieHellman({ privateKey, publicKey: readPublicKey(recipient) });
+            const salt = randomBytes(32);
+            const nonce = randomBytes(12);
+            const cipher = createCipheriv('aes-256-gcm', deriveAesKey(secret, salt, context), nonce);
+            cipher.setAAD(Buffer.from(context));
+            const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
+            return {
+              publicKey: serializePublicKey(publicKey),
+              salt: encode(salt),
+              nonce: encode(nonce),
+              encrypted: encode(encrypted),
+              tag: encode(cipher.getAuthTag()),
+            };
+          }
+          
+          function openJson(envelope, privateKey, context) {
+            const secret = diffieHellman({ privateKey, publicKey: readPublicKey(envelope.publicKey) });
+            return JSON.parse(decryptBytes(envelope, secret, context).toString('utf8'));
+          }
           
           const token = process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim();
-          if (!token) {
-            throw new Error('O segredo MERCADO_PAGO_ACCESS_TOKEN está vazio ou indisponível neste job.');
+          if (!token) throw new Error('Credencial do Mercado Pago indisponível.');
+          
+          const batch = JSON.parse(decode(process.env.MP_SEALED_BATCH).toString('utf8'));
+          const runnerKey = readPrivateKey(decryptBytes(batch.handshake, token, runnerKeyContext));
+          const request = openJson(batch.envelope, runnerKey, inputContext);
+          const gifts = request.gifts;
+          if (request.schema !== 1 || !Array.isArray(gifts) || gifts.length !== 37) {
+            throw new Error('Quantidade de presentes diferente da prevista.');
+          }
+          if (new Set(gifts.map((gift) => gift.id)).size !== gifts.length ||
+              gifts.some((gift) => !/^cha-de-cozinha-[a-z0-9-]+$/.test(gift.id) ||
+                typeof gift.title !== 'string' || gift.title.trim() !== gift.title || !gift.title ||
+                !Number.isSafeInteger(gift.priceCents) || gift.priceCents <= 0)) {
+            throw new Error('Dados inválidos na entrada do lote.');
+          }
+          readPublicKey(request.resultPublicKey);
+          
+          const api = 'https://api.mercadopago.com';
+          async function preferenceApi(method, path, payload) {
+            const response = await fetch(api + path, {
+              method,
+              headers: {
+                Authorization: 'Bearer ' + token,
+                ...(payload ? { 'Content-Type': 'application/json' } : {}),
+              },
+              body: payload ? JSON.stringify(payload) : undefined,
+              redirect: 'error',
+              signal: AbortSignal.timeout(20000),
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+              const code = typeof data?.error === 'string' && /^[a-z0-9_.-]{1,80}$/i.test(data.error)
+                ? ' (' + data.error + ')' : '';
+              throw new Error(method + ' ' + new URL(api + path).pathname + ': HTTP ' + response.status + code);
+            }
+            if (!data || typeof data !== 'object') throw new Error('Resposta da API sem JSON válido.');
+            return data;
           }
           
-          const checkUrl = new URL('https://api.mercadopago.com/checkout/preferences/search');
-          checkUrl.searchParams.set('external_reference', 'checkout-link-authorization-check');
-          checkUrl.searchParams.set('limit', '1');
-          const check = await fetch(checkUrl, {
-            headers: { Authorization: 'Bearer ' + token },
-            redirect: 'error',
-            signal: AbortSignal.timeout(20000),
-          });
-          if (!check.ok) {
-            throw new Error('A validação da credencial do Mercado Pago retornou HTTP ' + check.status + '.');
-          }
-          await check.body?.cancel();
+          async function getOrCreate(gift) {
+            const filters = new URLSearchParams({ external_reference: gift.id, limit: '20' });
+            const search = await preferenceApi('GET', '/checkout/preferences/search?' + filters);
+            if (!Array.isArray(search.elements)) throw new Error('A busca de preferências devolveu um formato inesperado.');
+            if (search.elements.some((element) => element.external_reference !== gift.id)) {
+              throw new Error('A busca de preferências devolveu uma referência diferente.');
+            }
+            if (search.elements.length > 1) throw new Error('Há mais de uma preferência para este presente.');
+            if (search.elements.length === 1) {
+              const priorId = search.elements[0].id;
+              if (typeof priorId !== 'string' || !priorId) throw new Error('Identificador da preferência ausente.');
+              const preference = await preferenceApi('GET', '/checkout/preferences/' + encodeURIComponent(priorId));
+              return { preference, reused: true };
+            }
           
-          const { publicKey, privateKey } = generateKeyPairSync('x25519');
-          const context = 'mercado-pago-gift-links/v1/runner-key';
-          const salt = randomBytes(32);
-          const nonce = randomBytes(12);
-          const key = Buffer.from(hkdfSync('sha256', token, salt, context, 32));
-          const cipher = createCipheriv('aes-256-gcm', key, nonce);
-          cipher.setAAD(Buffer.from(context));
-          const encrypted = Buffer.concat([
-            cipher.update(privateKey.export({ format: 'der', type: 'pkcs8' })),
-            cipher.final(),
-          ]);
-          console.log('MP_HANDSHAKE ' + JSON.stringify({
-            publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
-            salt: salt.toString('base64url'),
-            nonce: nonce.toString('base64url'),
-            encrypted: encrypted.toString('base64url'),
-            tag: cipher.getAuthTag().toString('base64url'),
-          }));
+            const preference = await preferenceApi('POST', '/checkout/preferences', {
+              external_reference: gift.id,
+              items: [{
+                id: gift.id,
+                title: gift.title,
+                quantity: 1,
+                currency_id: 'BRL',
+                unit_price: gift.priceCents / 100,
+              }],
+            });
+            return { preference, reused: false };
+          }
+          
+          function validatePreference(preference, gift, reused) {
+            const item = preference.items?.[0];
+            if (preference.external_reference !== gift.id || preference.items?.length !== 1 ||
+                item?.id !== gift.id || item.title !== gift.title || Number(item.quantity) !== 1 ||
+                item.currency_id !== 'BRL' || Math.round(Number(item.unit_price) * 100) !== gift.priceCents) {
+              throw new Error('A preferência retornada não corresponde ao presente ou ao valor cadastrado.');
+            }
+            if (preference.site_id && preference.site_id !== 'MLB') {
+              throw new Error('A preferência retornada não pertence ao Mercado Pago Brasil.');
+            }
+            if (preference.preference_expired === true ||
+                (preference.expires === true && Date.parse(preference.expiration_date_to) <= Date.now())) {
+              throw new Error('A preferência retornada está vencida.');
+            }
+            const url = new URL(preference.init_point);
+            const hostnames = ['mercadopago.com.br', 'www.mercadopago.com.br', 'mercadopago.com', 'www.mercadopago.com'];
+            if (url.protocol !== 'https:' || !hostnames.includes(url.hostname) ||
+                url.username || url.password || url.port || !preference.id ||
+                url.searchParams.get('pref_id') !== preference.id) {
+              throw new Error('A API devolveu uma URL de checkout inesperada.');
+            }
+            const collectorId = String(preference.collector_id ?? '');
+            if (!/^\d+$/.test(collectorId)) throw new Error('Identificador da conta recebedora ausente.');
+            return {
+              id: gift.id,
+              title: item.title,
+              priceCents: gift.priceCents,
+              checkout: url.href,
+              preferenceId: preference.id,
+              collectorId,
+              reused,
+            };
+          }
+          
+          const records = [];
+          let failure = null;
+          for (const gift of gifts) {
+            try {
+              const { preference, reused } = await getOrCreate(gift);
+              const verified = validatePreference(preference, gift, reused);
+              if (records.length && records[0].collectorId !== verified.collectorId) {
+                throw new Error('A conta recebedora mudou durante o lote.');
+              }
+              records.push(verified);
+            } catch (error) {
+              failure = { id: gift.id, reason: error instanceof Error ? error.message : 'Erro inesperado da API.' };
+              break;
+            }
+          }
+          
+          const sealed = encode(Buffer.from(JSON.stringify(sealJson({
+            schema: 1,
+            records,
+            failure,
+          }, request.resultPublicKey, resultContext))));
+          const chunks = sealed.match(/.{1,1500}/g) ?? [];
+          chunks.forEach((chunk, index) => console.log('MP_RESULT_PART ' + (index + 1) + '/' + chunks.length + ' ' + chunk));
+          console.log('Links conferidos: ' + records.length + ' de ' + gifts.length + '.');
+          if (failure) process.exitCode = 1;
+          
           RUNNER_JS
