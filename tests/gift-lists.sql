@@ -33,6 +33,8 @@ BEGIN
   UPDATE public.gift_lists SET status='published' WHERE id=tea;
   result := public.create_gift_list_claim('free-b',tea,'Teste','test@example.invalid','token-b');
   ASSERT result->'claim'->>'list_id'=tea::text, 'reserva registra lista correta';
+  PERFORM pg_temp.expect_error($test$ UPDATE public.gifts SET price=25,payment_url='https://example.invalid/changed' WHERE id='free-b' $test$,'GIFT_PRICE_CHANGE_BLOCKED');
+  ASSERT (SELECT price=20 AND payment_url='https://example.invalid/b' FROM public.gifts WHERE id='free-b'), 'reserva ativa protege preço e link';
   PERFORM pg_temp.expect_error($test$ SELECT public.create_gift_list_claim('free-b',(SELECT id FROM public.gift_lists WHERE slug='cha-de-cozinha'),'Teste','test@example.invalid','duplicate-token') $test$,'GIFT_ALREADY_CLAIMED');
   PERFORM pg_temp.expect_error($test$ SELECT public.move_gifts_to_list(ARRAY['free-a','free-b'],(SELECT id FROM public.gift_lists WHERE slug='cha-de-cozinha'),(SELECT id FROM public.gift_lists WHERE slug='casamento')) $test$,'GIFT_MOVE_BLOCKED');
   ASSERT (SELECT list_id=tea FROM public.gifts WHERE id='free-a'), 'lote não pode mover parcialmente';
@@ -40,11 +42,13 @@ BEGIN
   PERFORM pg_temp.expect_error($test$ UPDATE public.gift_claims SET list_id=(SELECT id FROM public.gift_lists WHERE slug='casamento') WHERE claim_token_hash='token-b' $test$,'CLAIM_ORIGIN_IMMUTABLE');
 
   UPDATE public.gift_claims SET expires_at=now()-interval '1 minute' WHERE claim_token_hash='token-b';
+  UPDATE public.gifts SET price=25,payment_url='https://example.invalid/changed' WHERE id='free-b';
   PERFORM public.move_gifts_to_list(ARRAY['free-b'],tea,wedding);
   ASSERT (SELECT list_id=tea FROM public.gift_claims WHERE claim_token_hash='token-b'), 'origem histórica permanece no chá';
   result := public.create_gift_list_claim('free-b',wedding,'Teste','test@example.invalid','token-b-new');
   ASSERT (SELECT status='expired' FROM public.gift_claims WHERE claim_token_hash='token-b'), 'reserva vencida expira antes de nova reserva';
   ASSERT result->'claim'->>'list_id'=wedding::text, 'nova reserva usa lista atual';
+  ASSERT result->'gift'->>'price'='25' AND result->'gift'->>'payment_url'='https://example.invalid/changed', 'nova reserva recebe valor e checkout atualizados';
   PERFORM pg_temp.expect_error($test$ SELECT public.create_gift_list_claim('free-a',(SELECT id FROM public.gift_lists WHERE slug='casamento'),'Teste','test@example.invalid','wrong-list') $test$,'GIFT_LIST_MISMATCH');
 
   PERFORM public.create_gift_list_claim('reported',wedding,'Teste','test@example.invalid','reported-token');
@@ -52,6 +56,7 @@ BEGIN
   PERFORM pg_temp.expect_error($test$ SELECT public.move_gifts_to_list(ARRAY['reported'],(SELECT id FROM public.gift_lists WHERE slug='casamento'),(SELECT id FROM public.gift_lists WHERE slug='cha-de-cozinha')) $test$,'GIFT_MOVE_BLOCKED');
   PERFORM pg_temp.expect_error($test$ SELECT public.create_gift_list_claim('reported',(SELECT id FROM public.gift_lists WHERE slug='casamento'),'Teste','test@example.invalid','reported-repeat') $test$,'GIFT_ALREADY_CLAIMED');
   ASSERT (SELECT status='payment_reported' FROM public.gift_claims WHERE claim_token_hash='reported-token'), 'pagamento informado não expira';
+  PERFORM pg_temp.expect_error($test$ UPDATE public.gifts SET price=35 WHERE id='reported' $test$,'GIFT_PRICE_CHANGE_BLOCKED');
   PERFORM pg_temp.expect_error($test$ UPDATE public.gift_claims SET status='expired' WHERE claim_token_hash='reported-token' $test$,'PAYMENT_REVIEW_REQUIRED');
   UPDATE public.gift_claims SET status='confirmed' WHERE claim_token_hash='reported-token';
   PERFORM pg_temp.expect_error($test$ SELECT public.move_gifts_to_list(ARRAY['reported'],(SELECT id FROM public.gift_lists WHERE slug='casamento'),(SELECT id FROM public.gift_lists WHERE slug='cha-de-cozinha')) $test$,'GIFT_MOVE_BLOCKED');

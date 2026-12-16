@@ -30,3 +30,9 @@ A lista e o painel compartilham as definições de `gift-categories.js`: utensí
 O convite mostra apenas categorias com presentes publicados, com contadores e um seletor no celular. No painel, todas as categorias estão disponíveis no formulário, e a lista de cadastros também pode ser filtrada. Presentes indisponíveis podem ser salvos sem link de pagamento; publicar um presente exige o link do Mercado Pago.
 
 O script `scripts/reorganize-gift-categories.sql` reclassifica os cadastros existentes e ordena os disponíveis primeiro, seguindo categoria e preço. Execute-o no projeto Supabase do casamento ao aplicar esta atualização. Ele preserva valores, imagens, links e disponibilidade.
+
+## Valores dos presentes e Mercado Pago
+
+Ao salvar um novo valor para um presente com link de pagamento, o painel gera um checkout do Mercado Pago e grava o valor e o link juntos. Reservas ativas e pagamentos informados ou confirmados bloqueiam a alteração. Links antigos compartilhados fora do convite precisam ser substituídos pelo novo link.
+
+Antes de publicar, aplique a migração `20261216232312_guard_gift_price_changes.sql` no Supabase. No projeto Cloudflare Pages, configure `MERCADO_PAGO_ACCESS_TOKEN` como segredo do ambiente de destino. Use o Access Token de produção da mesma conta que recebe os presentes.
