@@ -2,6 +2,7 @@ import { albumForPhoto } from '../../_albums.js';
 import { normalizeGiftCategory } from '../../../gift-categories.js';
 import { claimHoldsGift, resolvePublicGiftList } from '../../../gift-lists.js';
 import { assertListId, GiftListError, giftListErrorResponse, loadGiftLists } from '../../_gift-lists.js';
+import { createGiftCheckout } from '../../_mercado-pago.js';
 import {
   errorResponse,
   handleUnexpectedError,
@@ -31,12 +32,17 @@ const giftPayload = (body) => {
   if (!name) throw new Error('Informe o nome do presente.');
   const paymentUrl = normalizeText(body.paymentUrl, 1000);
   if (body.available !== false && !paymentUrl) throw new Error('Informe o link do Mercado Pago para disponibilizar este presente.');
+  const price = Number(body.price ?? 0);
+  const priceCents = Math.round(price * 100);
+  if (!Number.isSafeInteger(priceCents) || price < 0 || priceCents / 100 !== price) {
+    throw new GiftListError('Informe um valor válido em reais, com até duas casas decimais.');
+  }
   return {
     id,
     name,
     category: normalizeGiftCategory(normalizeText(body.category, 40)),
     description: normalizeText(body.description, 500),
-    price: Math.max(0, Number(body.price) || 0),
+    price,
     image_url: normalizeText(body.imageUrl, 1000),
     badge: normalizeText(body.badge, 60),
     featured: Math.max(0, Math.floor(Number(body.featured) || 99)),
@@ -49,7 +55,7 @@ const getDashboardData = async (env) => {
   const [rsvps, claims, gifts, settings, gallery, lists] = await Promise.all([
     supabaseGet(env, 'rsvps', '?select=id,name,email,attendance,companion_count,companions,dietary_preferences,dietary_other,reopened,consent_at,created_at,updated_at&order=updated_at.desc'),
     supabaseGetAll(env, 'gift_claims', '?select=id,gift_id,list_id,guest_name,guest_email,payment_method,status,payment_note,reserved_at,expires_at,payment_reported_at,confirmed_at,created_at,updated_at&order=created_at.desc'),
-    supabaseGetAll(env, 'gifts', '?select=id,name,list_id,category,description,price,image_url,badge,featured,payment_url,available&order=featured.asc'),
+    supabaseGetAll(env, 'gifts', '?select=id,name,list_id,category,description,price,image_url,badge,featured,payment_url,available,updated_at&order=featured.asc'),
     supabaseGet(env, 'settings', '?select=key,value'),
     supabaseGetAll(env, 'gallery_photos', '?select=id,storage_path,title,subtitle,position,framing_zoom,framing_x,framing_y,created_at&order=position.asc,created_at.asc,id.asc'),
     loadGiftLists(env)
@@ -102,15 +108,35 @@ const deleteRsvp = async (env, body) => {
 
 const upsertGift = async (env, body) => {
   const payload = giftPayload(body);
-  const existing = (await supabaseGet(env, 'gifts', '?select=id,list_id&id=eq.' + encodeURIComponent(payload.id) + '&limit=1'))[0];
+  const giftFilter = '?id=eq.' + encodeURIComponent(payload.id);
+  const existing = (await supabaseGet(env, 'gifts', giftFilter + '&select=id,list_id,price,updated_at&limit=1'))[0];
   if (existing && body.isNew === true) throw new GiftListError('Já existe um presente com este identificador. Edite o cadastro existente.', 409);
+  if (!existing && body.isNew === false) throw new GiftListError('Este presente foi excluído. Atualize a página antes de continuar.', 409);
+  if (existing && body.updatedAt && body.updatedAt !== existing.updated_at) {
+    throw new GiftListError('Este presente mudou. Atualize a página antes de salvar.', 409);
+  }
   const lists = await loadGiftLists(env);
   const listId = body.listId ? assertListId(body.listId) : existing?.list_id;
   const list = listId ? lists.find((item) => item.id === listId) : resolvePublicGiftList(lists.filter((item) => item.status !== 'archived'));
   if (!list || (list.status === 'archived' && existing?.list_id !== list.id)) throw new GiftListError('Selecione uma lista ativa para este presente.', 404);
   payload.list_id = list.id;
-  const rows = await supabasePost(env, 'gifts', payload, '?on_conflict=id', 'resolution=merge-duplicates,return=representation');
-  return json({ ok: true, gift: rows[0] });
+  if (!existing) {
+    const [gift] = await supabasePost(env, 'gifts', payload);
+    return json({ ok: true, gift });
+  }
+
+  const checkoutUpdated = payload.price !== Number(existing.price) && Boolean(payload.payment_url);
+  if (checkoutUpdated) {
+    if (payload.price <= 0) throw new GiftListError('Informe um valor maior que zero para o checkout do Mercado Pago.');
+    const claims = await supabaseGet(env, 'gift_claims', '?select=status,expires_at&gift_id=eq.' + encodeURIComponent(payload.id) +
+      '&or=(status.in.(payment_reported,confirmed),and(status.eq.reserved,expires_at.gt.' + encodeURIComponent(new Date().toISOString()) + '))&limit=1');
+    if (claims.length) throw new GiftListError('Este presente tem uma reserva ativa ou um pagamento informado ou confirmado. Confira o status antes de alterar o valor.', 409);
+    payload.payment_url = await createGiftCheckout(env, payload);
+  }
+  const versionFilter = '&updated_at=eq.' + encodeURIComponent(existing.updated_at);
+  const [gift] = await supabasePatch(env, 'gifts', giftFilter + versionFilter, payload);
+  if (!gift) throw new GiftListError('Este presente mudou. Atualize a página antes de salvar.', 409);
+  return json({ ok: true, gift, checkoutUpdated });
 };
 
 const upsertGiftList = async (env, body) => {

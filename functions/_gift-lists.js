@@ -19,6 +19,7 @@ export const giftListErrorResponse = (error) => {
     LIST_UNAVAILABLE: ['Esta lista não está disponível para esta operação.', 404],
     LIST_LINK_IMMUTABLE: ['O link da lista é permanente. Altere apenas o nome.', 409],
     GIFT_MOVE_BLOCKED: ['Um dos presentes tem reserva ativa ou pagamento informado/confirmado e não pode mudar de lista.', 409],
+    GIFT_PRICE_CHANGE_BLOCKED: ['Este presente tem uma reserva ativa ou um pagamento informado ou confirmado. Confira o status antes de alterar o valor.', 409],
     GIFT_LIST_MISMATCH: ['O presente mudou de lista. Atualize a página antes de continuar.', 409],
     CLAIM_ORIGIN_IMMUTABLE: ['A lista de origem da reserva não pode ser alterada.', 409],
     GIFT_UNAVAILABLE: ['Este presente não está disponível.', 404],
