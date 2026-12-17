@@ -1,0 +1,50 @@
+name: Diagnosticar checkout do admin
+on:
+  push:
+    branches:
+      - codex/gerar-links-mercado-pago-2026-12-15
+    paths:
+      - .github/workflows/diagnosticar-checkout-admin.yml
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'viitorpereira-dev/casamento-toscana'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Observar formato da resposta do checkout
+        shell: bash
+        env:
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+        run: |
+          node --input-type=module - <<'PROBE'
+          import { randomUUID } from 'node:crypto';
+          const token = process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim();
+          if (!token) throw new Error('Credencial do diagnóstico indisponível');
+          const endpoint = 'https://api.mercadopago.com/checkout/preferences';
+          const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+          const uuid = /:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+          const safeCode = (data) => [data?.error, data?.code].find(code => typeof code === 'string' && /^[a-z0-9_.-]{1,70}$/i.test(code)) ?? null;
+          const linkShape = (data) => {
+            const link = URL.canParse(data?.init_point) ? new URL(data.init_point) : null;
+            return { host: link?.hostname, path: link?.pathname, matchingId: Boolean(data?.id && link?.searchParams.get('pref_id') === data.id) };
+          };
+          const search = await fetch(endpoint + '/search?limit=20&sort=date_created&criteria=desc', { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
+          const recent = await search.json().catch(() => null);
+          const candidate = recent?.elements?.find(entry => uuid.test(entry.external_reference ?? '') && !entry.external_reference.startsWith('diagnostico-admin:'));
+          console.log('MP_SEARCH ' + JSON.stringify({ status: search.status, editFound: Boolean(candidate), code: safeCode(recent) }));
+          if (candidate?.id) {
+            const details = await fetch(endpoint + '/' + encodeURIComponent(candidate.id), { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
+            const data = await details.json().catch(() => null);
+            console.log('MP_RECENT_EDIT ' + JSON.stringify({ status: details.status, ...linkShape(data), site: /^[A-Z]{3}$/.test(data?.site_id) ? data.site_id : null, itemCount: data?.items?.length, currency: /^[A-Z]{3}$/.test(data?.items?.[0]?.currency_id) ? data.items[0].currency_id : null, referenceMatches: data?.external_reference === candidate.external_reference }));
+          }
+          const item = { id: 'diagnostico-admin', title: 'Diagnóstico técnico de checkout', quantity: 1, currency_id: 'BRL', unit_price: 23.47 };
+          const reference = item.id + ':' + randomUUID();
+          const response = await fetch(endpoint, {
+            method: 'POST', headers, body: JSON.stringify({external_reference: reference, items: [item], expires: true, expiration_date_from: new Date(Date.now() - 60000).toISOString(), expiration_date_to: new Date(Date.now() + 180000).toISOString()}),
+            redirect: 'error', signal: AbortSignal.timeout(15000)
+          });
+          const data = await response.json().catch(() => null);
+          const returned = data?.items?.[0];
+          console.log('MP_CREATE ' + JSON.stringify({ status: response.status, code: safeCode(data), ...linkShape(data), site: /^[A-Z]{3}$/.test(data?.site_id) ? data.site_id : null, referenceMatches: data?.external_reference === reference, itemMatches: returned?.id === item.id, itemCount: data?.items?.length, quantityMatches: Number(returned?.quantity) === 1, priceMatches: Number(returned?.unit_price) === item.unit_price, currencyMatches: returned?.currency_id === 'BRL' }));
+          PROBE
