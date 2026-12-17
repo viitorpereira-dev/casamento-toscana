@@ -76,6 +76,35 @@ test('keeps the current price and link when Mercado Pago rejects the change or r
   }
 });
 
+test('identifies credential rejection without returning the provider payload', async () => {
+  providerResponse = () => Response.json({ error: 'invalid_access_token', message: 'provider-only detail' }, { status: 400 });
+  const response = await save();
+  assert.equal(response.status, 502);
+  const result = await response.json();
+  assert.match(result.error, /Access Token de produção/);
+  assert.doesNotMatch(result.error, /provider-only detail/);
+  assert.equal(calls.some((call) => call.method === 'PATCH'), false);
+});
+
+test('distinguishes an unexpected checkout URL from an upstream timeout', async () => {
+  providerResponse = (body) => Response.json({ ...body, id: '123-abc', init_point: 'https://unexpected.invalid/' });
+  let response = await save();
+  assert.equal(response.status, 502);
+  assert.match((await response.json()).error, /link de checkout inesperado/);
+  providerResponse = () => { throw new DOMException('network detail', 'TimeoutError'); };
+  response = await save();
+  assert.equal(response.status, 502);
+  assert.match((await response.json()).error, /demorou para responder/);
+  assert.equal(calls.some((call) => call.method === 'PATCH'), false);
+});
+
+test('sends a single bearer prefix when the configured secret includes it', async () => {
+  const response = await save({}, { env: { ...env, MERCADO_PAGO_ACCESS_TOKEN: 'Bearer ' + env.MERCADO_PAGO_ACCESS_TOKEN } });
+  assert.equal(response.status, 200);
+  const provider = calls.find((call) => call.url.hostname === 'api.mercadopago.com');
+  assert.equal(provider.headers.Authorization, 'Bearer ' + env.MERCADO_PAGO_ACCESS_TOKEN);
+});
+
 test('blocks active reservations, stale saves, and unauthenticated updates', async () => {
   assert.equal((await save({}, { anonymous: true })).status, 401);
   assert.equal(calls.length, 0);
